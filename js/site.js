@@ -109,17 +109,74 @@ if (flood) {
   tabs.forEach((t, n) => { t.tabIndex = n ? -1 : 0; t.addEventListener('click', () => pick(n)); t.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); pick((n + d + 8) % 8, true); } }); });
 }
 
-/* 5. Body map */
-const finder = $('.finder');
-if (finder) {
-  const res = $('.result', finder), all = $$('[data-c]', finder); let now = '';
-  const pick = c => {
-    if (c === now) return; now = c; const li = $(`.pick [data-c="${c}"]`, finder);
-    all.forEach(a => a.classList.toggle('on', a.dataset.c === c)); res.className = 'result ' + li.dataset.k;
-    $('h3', res).textContent = $('b', li).textContent; $('p', res).textContent = li.dataset.lead; $('a', res).setAttribute('href', li.getAttribute('href'));
+/* 5. Anatomy guide. The table below the figure holds the content; this draws it on the body. */
+const lab = $('.anatomy');
+if (lab) {
+  const stage = $('.stage', lab), wires = $('.wires', lab), card = $('.chart-card', lab), bubble = $('.bubble', lab), beam = $('.beam', lab), scan = $('#scan'), note = $('#part-note'), box = $('#part');
+  const NS = 'http://www.w3.org/2000/svg', IW = 864, IH = 1152;
+  const own = (el, bn) => { const c = el.cloneNode(true); const b = $('[lang=bn]', c), t = b.textContent; b.remove(); return bn ? t : c.textContent.trim(); };
+  const parts = $$('tbody tr', lab).map(r => { const d = r.dataset, [a, b, c, e] = r.children, l = $('a', c); return { id: d.id, x: +d.x, y: +d.y, z: +d.z, side: d.side, k: d.k, urgent: d.u, name: own(a), bn: own(a, 1), doc: own(b), docbn: own(b, 1), dep: l.textContent, href: l.getAttribute('href'), why: e.textContent.split(', '), find: (d.w + ' ' + [...r.children].map(x => x.textContent).join(' , ')).toLowerCase() }; });
+  const onBody = parts.filter(p => p.z).sort((a, b) => a.y - b.y); let now = null, W = 0, H = 0, f = 1, ox = 0, timer = 0;
+  for (const p of onBody) {
+    p.label = document.createElement('button'); p.label.type = 'button'; p.label.className = 'tagline ' + p.k + ' ' + p.side; p.label.textContent = p.name; p.label.onclick = () => { stop(); show(p); }; stage.append(p.label);
+    p.label.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !timer) show(p); });
+    p.g = document.createElementNS(NS, 'g'); p.g.setAttribute('class', p.k); p.line = document.createElementNS(NS, 'polyline'); p.pin = document.createElementNS(NS, 'circle'); p.ring = document.createElementNS(NS, 'circle'); p.ring.setAttribute('class', 'echo'); p.pin.setAttribute('class', 'pin'); p.g.append(p.line, p.ring, p.pin); wires.append(p.g);
+  }
+  /* The breastbone hides the heart in the picture, so it lights up when chosen */
+  const beat = document.createElementNS(NS, 'g'); beat.setAttribute('class', 'beatheart'); beat.innerHTML = '<path d="M0 26-27-1a17 17 0 0 1 27-21A17 17 0 0 1 27-1z"/>'; wires.prepend(beat);
+  const layout = () => {
+    const r = stage.getBoundingClientRect(); if (r.width < 50) return; W = r.width; H = r.height; f = H / IH; ox = (W - IW * f) / 2; wires.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const wide = W > 600, gap = 47;
+    for (const s of ['L', 'R']) {
+      const list = onBody.filter(p => p.side === s); let y = 0;
+      list.forEach(p => { p.ly = Math.max(y, p.y * f); y = p.ly + gap; });
+      for (let i = list.length - 1, max = H - 24; i >= 0; i--) { list[i].ly = Math.min(list[i].ly, max); max = list[i].ly - gap; }
+    }
+    for (const p of onBody) {
+      p.px = ox + p.x * f; p.py = p.y * f; p.label.style.top = p.ly + 'px';
+      for (const c of [p.pin, p.ring]) { c.setAttribute('cx', p.px); c.setAttribute('cy', p.py); } p.pin.setAttribute('r', wide ? 5 : 4.5); p.ring.setAttribute('r', 13);
+      const lw = p.label.offsetWidth, a = p.side === 'L' ? lw + 6 : W - lw - 6, elbow = p.side === 'L' ? Math.min(a + 34, p.px - 12) : Math.max(a - 34, p.px + 12);
+      p.line.setAttribute('points', wide ? `${a},${p.ly} ${elbow},${p.ly} ${p.px},${p.py}` : '');
+    }
+    const hp = onBody.find(p => p.id === 'heart'); beat.setAttribute('transform', `translate(${hp.px - 6 * f} ${hp.py}) scale(${f * 1.5}) rotate(18)`);
+    if (now) place(now);
   };
-  $$('.figure a', finder).forEach(a => { a.addEventListener('click', e => { e.preventDefault(); pick(a.dataset.c); }); a.addEventListener('pointerenter', e => e.pointerType === 'mouse' && pick(a.dataset.c)); });
-  $$('.pick a', finder).forEach(a => { a.addEventListener('pointerenter', e => e.pointerType === 'mouse' && pick(a.dataset.c)); a.addEventListener('focus', () => pick(a.dataset.c)); });
-  pick('cardiology');
+  const place = p => {
+    stage.classList.toggle('free', !p.z); if (!p.z) return;
+    stage.style.setProperty('--x', p.px + 'px'); stage.style.setProperty('--y', p.py + 'px'); stage.style.setProperty('--r', Math.max(p.z * f * .9, 24) + 'px');
+    bubble.innerHTML = ''; const b = document.createElement('b'); b.textContent = p.name; bubble.append(b, p.doc);
+    const under = p.py < H * .2, half = 100; bubble.style.left = Math.min(W - half - 6, Math.max(half + 6, p.px)) + 'px'; bubble.style.top = p.py + (under ? 34 : -34) + 'px'; bubble.classList.toggle('under', under);
+  };
+  const show = p => {
+    if (p === now) return; now = p; note.textContent = '';
+    onBody.forEach(q => { q.label.classList.toggle('on', q === p); q.label.setAttribute('aria-pressed', q === p); q.g.classList.toggle('on', q === p); }); if (p.g) wires.append(p.g);
+    $$('[data-go]', lab).forEach(b => { b.classList.toggle('on', b.dataset.go === p.id); b.setAttribute('aria-pressed', b.dataset.go === p.id); });
+    card.className = 'chart-card ' + p.k; card.classList.toggle('icon', !p.z); lab.classList.toggle('heart-on', p.id === 'heart');
+    if (p.z) { const S = $('.scope', card).clientWidth || 260, m = S / 2 / p.z, l = $('.lens', card).style; l.backgroundSize = `${IW * m}px auto`; l.backgroundPosition = `${S / 2 - p.x * m}px ${S / 2 - p.y * m}px`; }
+    else { const i = $('.lens-icon', card); i.innerHTML = ''; i.append($(`[data-go="${p.id}"] .ico`, lab).cloneNode(true)); }
+    $('h3', card).textContent = p.name; $('.who > .bn', card).textContent = p.bn; $('.doc', card).textContent = p.doc; $('.docbn', card).textContent = p.docbn; $('.dep', card).textContent = p.dep;
+    $('.why', card).replaceChildren(...p.why.map(t => { const l = document.createElement('li'); l.textContent = t; return l; }));
+    const u = $('.urgent', card); u.textContent = p.urgent; u.hidden = !p.urgent; $('a.btn', card).setAttribute('href', p.href);
+    if (W) place(p);
+  };
+  /* Touch anywhere on the figure: the nearest part answers */
+  const near = e => { const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, d = 1e9; for (const p of onBody) { const q = Math.hypot(p.px - x, p.py - y) / Math.max(p.z * f, 12); if (q < d) { d = q; best = p; } } return Math.abs(x - W / 2) < 280 * f ? best : null; };
+  stage.addEventListener('click', e => { if (e.target.closest('button')) return; const p = near(e); if (p) { stop(); show(p); } });
+  $$('[data-go]', lab).forEach(b => b.addEventListener('click', () => { stop(); show(parts.find(p => p.id === b.dataset.go)); if (innerWidth < 1000) card.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); }));
+  /* The scan: a beam travels down and each part reports as it passes */
+  const stop = () => { clearTimeout(timer); timer = 0; stage.classList.remove('scanning'); $('span', scan).textContent = 'Scan the body'; };
+  const run = i => { if (i >= onBody.length) return stop(); const p = onBody[i]; beam.style.top = p.py + 'px'; show(p); timer = setTimeout(run, 1700, i + 1); };
+  scan.addEventListener('click', () => { if (timer) return stop(); stage.classList.add('scanning'); $('span', scan).textContent = 'Stop the scan'; if (innerWidth < 1000) stage.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); now = null; run(0); });
+  /* Search over names, doctors, illnesses and everyday Bangla words */
+  const look = () => {
+    const q = box.value.trim().toLowerCase(); if (q.length < 2) { note.textContent = ''; return null; }
+    const words = q.split(/\s+/).filter(w => w.length > 1), begins = (p, w) => p.find.split(/[^\p{L}\p{M}\p{N}-]+/u).some(t => t.startsWith(w));
+    let best = null, top = 0; for (const p of parts) { const s = (p.find.includes(q) ? 3 : 0) + (p.name.toLowerCase().startsWith(q) || p.bn.startsWith(q) ? 4 : 0) + words.filter(w => begins(p, w)).length + (p.why.some(t => t.toLowerCase().includes(q)) ? 2 : 0) + (p.why.some(t => t.toLowerCase().startsWith(q)) ? 2 : 0); if (s > top) { top = s; best = p; } }
+    if (best) { stop(); show(best); note.textContent = `${best.name}: ${best.doc}`; } else note.textContent = 'No match. Try a body part, such as kidney or চোখ.'; return best;
+  };
+  box.addEventListener('input', look); $('form', lab).addEventListener('submit', e => { e.preventDefault(); if (look() && innerWidth < 1000) { box.blur(); card.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); } });
+  new ResizeObserver(() => { layout(); if (now) { const p = now; now = null; show(p); } }).observe(stage);
+  if (document.fonts) document.fonts.ready.then(layout);
+  show(onBody.find(p => p.id === 'heart'));
 }
 }

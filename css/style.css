@@ -899,3 +899,105 @@ html:not(.js) .prob { padding: 2rem; margin-bottom: 1rem; color: var(--on); back
 .slogan { position: relative; z-index: 2; overflow-x: clip; overflow-y: visible; }
 .slogan + .section { padding-top: calc(var(--space) + 2rem); }
 @media (max-width: 480px) { .chips { gap: 1.1rem 0.4rem; } .chips button { font-size: 0.8rem; } }
+
+/* ---------- Anatomy guide ---------- */
+@font-face { font-family: "Hind Siliguri"; src: url(../fonts/bangla.woff2) format("woff2"); font-weight: 500; font-display: swap; unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D, U+25CC; }
+:root { --sans: "Instrument Sans", "Hind Siliguri", "Noto Sans Bengali", "Helvetica Neue", Arial, system-ui, sans-serif; --body: url(../images/body.webp); }
+@property --x { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --y { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --r { syntax: "<length>"; inherits: true; initial-value: 60px; }
+[lang="bn"] { font-weight: 500; letter-spacing: 0; line-height: 1.5; }
+
+.anatomy { position: relative; padding: var(--space) 0 calc(var(--space) + 2rem); color: #cfdfe6; background: #13242f;
+  background-image: linear-gradient(rgba(120, 180, 205, 0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 180, 205, 0.09) 1px, transparent 1px); background-size: 5rem 5rem; }
+.anatomy h2, .anatomy h3 { color: #fff; }
+.anatomy-top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 2rem clamp(1.5rem, 5vw, 5rem); align-items: end; margin-bottom: 2rem; }
+.anatomy .head { margin: 0; }
+.ask-body { display: none; grid-template-columns: minmax(0, 1fr) auto; gap: 0.9rem; align-items: end; } .js .ask-body { display: grid; }
+.ask-body label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: #fff; }
+.ask-body form { position: relative; } .ask-body form > div { position: relative; }
+.ask-body input { width: 100%; height: 3.5rem; padding: 0 3.8rem 0 1.4rem; font: 500 1.02rem var(--sans); color: var(--ink); background: #fff; border: 0; border-radius: 999px; }
+.ask-body input::placeholder { color: #5b7079; opacity: 1; }
+.ask-body form button { position: absolute; top: 0.35rem; right: 0.35rem; display: grid; place-items: center; width: 2.8rem; height: 2.8rem; color: var(--ink); background: var(--sun); border: 0; border-radius: 50%; cursor: pointer; }
+.ask-body [role="status"] { position: absolute; top: calc(100% + 0.35rem); left: 1.4rem; font-size: 0.95rem; color: var(--lime); }
+.ask-body #scan { border: 0; font-family: inherit; cursor: pointer; white-space: nowrap; }
+
+.lab { display: none; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: clamp(1rem, 2.5vw, 2.5rem); align-items: center; } .js .lab { display: grid; }
+.stage { position: relative; height: clamp(42rem, 94vh, 58rem); cursor: crosshair; --x: 50%; transition: --x .7s cubic-bezier(.3, .8, .3, 1), --y .7s cubic-bezier(.3, .8, .3, 1), --r .7s; }
+.stage > img { position: absolute; top: 0; left: 50%; height: 100%; width: auto; max-width: none; transform: translateX(-50%); -webkit-mask-image: radial-gradient(ellipse 50% 52% at 50% 50%, #000 78%, transparent 100%); mask-image: radial-gradient(ellipse 50% 52% at 50% 50%, #000 78%, transparent 100%); user-select: none; -webkit-user-drag: none; }
+.dim { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r) * 0.85), rgba(19, 36, 47, 0.3) calc(var(--r) * 1.5)); transition: opacity .4s; }
+.stage.free .dim, .stage.free .bubble { opacity: 0; }
+.wires { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }
+.wires polyline { fill: none; stroke: rgba(255, 255, 255, 0.3); stroke-width: 1; }
+.wires .pin { fill: #fff; } .wires .echo { fill: none; stroke: #fff; stroke-width: 1.5; opacity: 0.45; }
+.wires .on polyline { stroke: var(--c); stroke-width: 2.5; } .wires .k-violet.on polyline, .wires .k-violet.on .echo { stroke: #a596ff; }
+.wires .on .pin { fill: var(--c); stroke: #fff; stroke-width: 2.5; r: 8px; } .wires .on .echo { stroke: var(--c); stroke-width: 3; opacity: 1; }
+.tagline { position: absolute; transform: translateY(-50%); min-height: 2.6rem; padding: 0.35rem 0.95rem; font: 500 0.98rem/1.15 var(--sans); color: #fff; text-align: left; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 999px; cursor: pointer; transition: background-color .2s, color .2s; }
+.tagline.L { left: 0; } .tagline.R { right: 0; } .tagline { max-width: 11.5rem; }
+.tagline:hover { background: rgba(255, 255, 255, 0.24); } .tagline.on { color: var(--on); background: var(--c); border-color: var(--c); }
+.beam { position: absolute; left: 12%; right: 12%; height: 3px; opacity: 0; background: linear-gradient(90deg, transparent, var(--mint) 12%, #fff 50%, var(--mint) 88%, transparent); box-shadow: 0 0 24px 6px rgba(79, 214, 165, 0.65); transition: top .7s cubic-bezier(.3, .8, .3, 1), opacity .3s; pointer-events: none; }
+.beam::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 100%; height: 6rem; background: linear-gradient(0deg, rgba(79, 214, 165, 0.3), transparent); }
+.scanning .beam { opacity: 1; }
+.bubble { display: none; }
+
+.chart-card { position: relative; display: grid; justify-items: center; padding-top: 8.2rem; }
+.scope { position: absolute; z-index: 1; top: 0; width: 16.5rem; height: 16.5rem; border-radius: 50%; border: 0.55rem solid var(--c); background: #0c1820; overflow: hidden; transition: border-color .4s; }
+.scope::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 50%; background: linear-gradient(#fff, #fff) 50% 0 / 2px 1.1rem no-repeat, linear-gradient(#fff, #fff) 50% 100% / 2px 1.1rem no-repeat, linear-gradient(#fff, #fff) 0 50% / 1.1rem 2px no-repeat, linear-gradient(#fff, #fff) 100% 50% / 1.1rem 2px no-repeat; opacity: 0.85; }
+.lens { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background-image: var(--body); background-repeat: no-repeat; transition: background-position .8s cubic-bezier(.3, .8, .3, 1), background-size .8s cubic-bezier(.3, .8, .3, 1); }
+.lens-icon { display: none; place-items: center; width: 100%; height: 100%; color: var(--on); background: var(--c); } .lens-icon .ico { width: 46%; height: 46%; stroke-width: 1.2; }
+.icon .lens-icon { display: grid; } .icon .lens, .icon .scope::after { display: none; }
+.who { width: 100%; padding: 9.4rem clamp(1.3rem, 2.4vw, 2rem) clamp(1.4rem, 2.4vw, 2rem); color: var(--ink); background: #fff; border-radius: var(--r); }
+.anatomy .who h3 { font-size: clamp(1.8rem, 2.8vw, 2.3rem); line-height: 1.05; letter-spacing: -0.035em; color: var(--ink); text-align: center; }
+.who > .bn { margin: 0.2rem auto 0; text-align: center; font-size: 1.12rem; color: var(--text); }
+.who dl { display: grid; gap: 1rem; margin: 1.2rem 0; }
+.who dt { font-size: 0.92rem; color: var(--text); }
+.who .doc { font-weight: 600; font-size: 1.4rem; line-height: 1.2; letter-spacing: -0.02em; } .who .docbn { font-size: 1.08rem; color: var(--teal); }
+.who .dep { font-weight: 500; font-size: 1.1rem; line-height: 1.3; }
+.why { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.35rem; } .why li { padding: 0.25rem 0.75rem; font-size: 0.94rem; line-height: 1.35; background: var(--tint); border-radius: 999px; }
+.urgent { margin-bottom: 1.1rem; padding: 0.75rem 1rem; font-weight: 500; font-size: 0.98rem; line-height: 1.4; color: var(--ink); background: #ffd9d4; border-radius: 0.9rem; }
+
+.whole { display: none; margin-top: clamp(1.5rem, 3vw, 2.5rem); } .js .whole { display: block; }
+.whole h3 { margin-bottom: 1rem; } .whole > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.7rem; }
+.whole button { display: flex; align-items: center; gap: 0.75rem; min-height: 4rem; padding: 0.5rem 0.9rem 0.5rem 0.6rem; font: 500 1.02rem/1.2 var(--sans); text-align: left; color: #fff; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 1.1rem; cursor: pointer; transition: background-color .2s; }
+.whole button:hover { background: rgba(255, 255, 255, 0.18); } .whole button.on { color: var(--on); background: var(--c); } .whole button.on .dot { color: var(--ink); background: #fff; }
+.directory { margin-top: 1.5rem; } .directory summary { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 500; color: #fff; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+.directory .table { margin-top: 1rem; color: var(--text); background: #fff !important; } .directory [lang="bn"] { display: block; font-weight: 500; color: var(--teal); }
+.anatomy .caption { margin-top: 1.2rem; font-size: 0.95rem; }
+.anatomy :focus-visible { outline-color: var(--lime); }
+
+/* A look inside, on each centre */
+.centre header { position: relative; } .peek { position: absolute; top: 50%; right: clamp(1rem, 3vw, 2rem); width: 10rem; height: 10rem; transform: translateY(-50%); border: 0.4rem solid #fff; border-radius: 50%; background: #0c1820 var(--body) no-repeat; --m: calc(4.6rem / var(--pr)); background-size: calc(864 * var(--m)) auto; background-position: calc(4.6rem - var(--px) * var(--m)) calc(4.6rem - var(--py) * var(--m)); }
+.centre header:has(.peek) { padding-right: 13rem; min-height: 13rem; align-content: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wires .on .echo { animation: ping 1.7s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+}
+@keyframes ping { from { transform: scale(.7); opacity: 1; } to { transform: scale(2.1); opacity: 0; } }
+
+@media (max-width: 1100px) {
+  .anatomy-top { grid-template-columns: minmax(0, 1fr); }
+  .lab { grid-template-columns: minmax(0, 1fr); max-width: 46rem; margin: 0 auto; }
+  .stage { height: auto; aspect-ratio: 8 / 10; }
+  .whole > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .ask-body { grid-template-columns: minmax(0, 1fr); gap: 1.9rem; } .ask-body #scan { width: 100%; }
+  .stage { aspect-ratio: auto; height: min(132vw, 78vh); height: min(132vw, 78svh); margin: 0 calc(var(--gutter) * -1); }
+  .tagline { display: none; }
+  .wires .echo { stroke-width: 1; }
+  .bubble { position: absolute; z-index: 2; display: grid; width: 12.5rem; padding: 0.55rem 0.8rem; font-size: 0.92rem; line-height: 1.25; text-align: center; color: var(--ink); background: #fff; border-radius: 0.9rem; transform: translate(-50%, -100%); transition: left .5s cubic-bezier(.3, .8, .3, 1), top .5s cubic-bezier(.3, .8, .3, 1); pointer-events: none; } .bubble.under { transform: translate(-50%, 0); } .bubble b { font-weight: 600; font-size: 1.02rem; }
+  .scope { width: 13.5rem; height: 13.5rem; } .chart-card { padding-top: 6.7rem; } .who { padding-top: 7.8rem; }
+  .whole button { flex-direction: column; align-items: flex-start; gap: 0.55rem; padding: 0.8rem; font-size: 0.98rem; }
+  .centre header:has(.peek) { padding-right: 8.2rem; } .peek { width: 6.6rem; height: 6.6rem; --m: calc(2.9rem / var(--pr)); background-position: calc(2.9rem - var(--px) * var(--m)) calc(2.9rem - var(--py) * var(--m)); right: 0.9rem; }
+}
+
+.beatheart { opacity: 0; transition: opacity .4s; } .beatheart path { fill: #ff4b3e; stroke: #ffd0ca; stroke-width: 2; filter: drop-shadow(0 0 10px rgba(255, 75, 62, 0.9)); }
+.heart-on .beatheart { opacity: 0.9; } .heart-on .wires .on .pin { opacity: 0; }
+.scope::before { content: ""; position: absolute; z-index: 1; top: 50%; left: 50%; width: 7.4rem; height: 7.4rem; margin: -3.4rem 0 0 -4rem; opacity: 0; transform: rotate(18deg); transition: opacity .4s; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-34 -34 68 68'%3E%3Cpath d='M0 26-27-1a17 17 0 0 1 27-21A17 17 0 0 1 27-1z' fill='%23ff4b3e' stroke='%23ffd0ca' stroke-width='2'/%3E%3C/svg%3E") 50% / contain no-repeat; }
+.heart-on .scope::before { opacity: 0.86; }
+@media (prefers-reduced-motion: no-preference) {
+  .heart-on .beatheart path { animation: throb 1.3s ease-in-out infinite; } .heart-on .scope::before { animation: lub 1.3s ease-in-out infinite; }
+}
+@keyframes lub { 0%, 70%, 100% { transform: rotate(18deg); } 80% { transform: rotate(18deg) scale(1.13); } 88% { transform: rotate(18deg) scale(0.97); } }
+.stage > img { filter: brightness(1.12) saturate(1.08); }
+.beam::after { left: 0; right: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
